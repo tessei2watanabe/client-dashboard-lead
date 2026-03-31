@@ -304,6 +304,80 @@ body { font-family: var(--font); background: var(--page); color: var(--t1); min-
 .fb-amb { background: var(--amb); }
 .fb-grn { background: var(--grn); }
 .fb-red { background: var(--red); }
+
+/* ══════════ RESPONSIVE ══════════ */
+@media(max-width:640px) {
+  /* Topbar */
+  .topbar { height: auto; padding: 10px 14px; flex-wrap: wrap; gap: 8px; }
+  .topbar-l { gap: 8px; min-width: 0; }
+  .topbar-l > div { min-width: 0; }
+  .client-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+  .campaign-name { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+  .topbar-r { gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  .logout-btn { padding: 5px 8px; font-size: 11px; }
+  .admin-badge { font-size: 9px; padding: 2px 6px; }
+
+  /* Main */
+  .main { padding: 14px 10px; }
+
+  /* KPI */
+  .kpi-main { font-size: 26px; }
+  .kpi-card { padding: 14px 14px; }
+
+  /* Donut */
+  .pace-donut-wrap { flex-direction: column; gap: 14px; align-items: stretch; }
+  .donut-svg-wrap { margin: 0 auto; }
+  .donut-meta-val { font-size: 18px; }
+
+  /* Two col / hero grid */
+  .two-col { grid-template-columns: 1fr; gap: 12px; }
+
+  /* Channel bars */
+  .ch-bar-row { flex-wrap: wrap; gap: 6px; }
+  .ch-bar-name { width: 80px; font-size: 11px; }
+  .ch-bar-numbers { font-size: 10px; }
+  .ch-bar-pct { font-size: 11px; width: 36px; }
+
+  /* Chart */
+  .chart-switch-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .chart-tabs { flex-wrap: wrap; }
+  .chart-tab { padding: 5px 10px; font-size: 10px; }
+  .chart-wrap { height: 160px; }
+
+  /* Funnel */
+  .funnel-grid { grid-template-columns: 1fr !important; }
+  .fc-count { font-size: 24px; }
+
+  /* Meetings */
+  .mc { padding: 12px 12px; }
+  .mc-header { flex-direction: column; gap: 6px; }
+  .mc-meta { gap: 4px; }
+  .m-title { font-size: 13px; }
+  .m-item, .m-action { font-size: 12px; }
+  .tldv-banner { flex-direction: column; align-items: flex-start; gap: 8px; }
+
+  /* Modal */
+  .modal { padding: 18px 16px; border-radius: var(--rlg); }
+  .modal-title { font-size: 14px; }
+
+  /* Forecast */
+  .forecast-strip-val { font-size: 15px; }
+
+  /* Alert */
+  .alert-bar { font-size: 12px; padding: 8px 10px; }
+
+  /* Section title */
+  .sec-title { font-size: 10px; }
+}
+
+@media(max-width:380px) {
+  .topbar-l .logo-badge { font-size: 8px; padding: 3px 6px; }
+  .client-name { max-width: 100px; font-size: 11px; }
+  .month-sel { transform: scale(.9); transform-origin: right center; }
+  .kpi-main { font-size: 22px; }
+  .donut-pct { font-size: 18px; }
+  .fc-count { font-size: 20px; }
+}
 </style>
 </head>
 <body>
