@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>広告運用レポート｜クライアントダッシュボード</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --page:  #f5f6f8;
+  --surf:  #ffffff;
+  --surf2: #f8f9fb;
+  --surf3: #f1f3f6;
+  --bd:    #e5e7eb;
+  --bd2:   #d1d5db;
+  --t1:    #111827;
+  --t2:    #374151;
+  --t3:    #6b7280;
+  --t4:    #9ca3af;
+  --ind:   #4f46e5;
+  --ind-l: #eef2ff;
+  --ind-m: #818cf8;
+  --grn:   #059669;
+  --grn-l: #ecfdf5;
+  --grn-m: #34d399;
+  --amb:   #d97706;
+  --amb-l: #fffbeb;
+  --amb-m: #fbbf24;
+  --red:   #dc2626;
+  --red-l: #fef2f2;
+  --red-m: #f87171;
+  --sky:   #0284c7;
+  --sky-l: #f0f9ff;
+  --font:  'Inter', -apple-system, sans-serif;
+  --mono:  'JetBrains Mono', monospace;
+  --r:     8px;
+  --rlg:   12px;
+  --rxl:   16px;
+}
+body { font-family: var(--font); background: var(--page); color: var(--t1); min-height: 100vh; font-size: 14px; line-height: 1.6; }
+
+/* ── LOGIN ─────────────────────────────── */
+#loginScreen { position: fixed; inset: 0; background: var(--page); display: flex; align-items: center; justify-content: center; z-index: 9000; }
+.login-box { background: var(--surf); border: 1px solid var(--bd); border-radius: var(--rxl); padding: 40px 36px; width: min(400px, 92vw); box-shadow: 0 4px 24px rgba(0,0,0,.06); }
+.login-logo { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+.login-logo-badge { background: var(--ind); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .1em; padding: 4px 9px; border-radius: 6px; }
+.login-logo-name { font-size: 13px; font-weight: 600; color: var(--t2); }
+.login-title { font-size: 22px; font-weight: 700; color: var(--t1); margin-bottom: 4px; }
+.login-sub { font-size: 13px; color: var(--t3); margin-bottom: 28px; }
+.l-label { font-size: 12px; font-weight: 500; color: var(--t2); margin-bottom: 5px; display: block; }
+.l-input { width: 100%; background: var(--surf); border: 1px solid var(--bd); border-radius: var(--r); color: var(--t1); font-family: var(--font); font-size: 14px; padding: 10px 12px; outline: none; margin-bottom: 14px; transition: border-color .2s, box-shadow .2s; }
+.l-input:focus { border-color: var(--ind); box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+.l-btn { width: 100%; background: var(--ind); color: #fff; border: none; border-radius: var(--r); padding: 11px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity .2s; margin-top: 4px; }
+.l-btn:hover { opacity: .88; }
+.l-err { font-size: 12px; color: var(--red); margin-top: 8px; display: none; background: var(--red-l); border: 1px solid #fecaca; border-radius: 6px; padding: 8px 10px; }
+.l-demo { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--bd); }
+.l-demo-title { font-size: 10px; font-weight: 600; color: var(--t4); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+.l-row { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid var(--bd); border-radius: var(--r); margin-bottom: 6px; cursor: pointer; transition: all .2s; background: var(--surf); }
+.l-row:hover { border-color: var(--ind); background: var(--ind-l); }
+.l-av { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+.l-name { font-size: 12px; font-weight: 500; color: var(--t1); }
+.l-id { font-size: 10px; color: var(--t3); font-family: var(--mono); }
+
+/* ── TOPBAR ─────────────────────────────── */
+.topbar { background: var(--surf); border-bottom: 1px solid var(--bd); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+.topbar-l { display: flex; align-items: center; gap: 14px; }
+.logo-badge { background: var(--ind); color: #fff; font-weight: 700; font-size: 10px; letter-spacing: .1em; padding: 4px 9px; border-radius: 6px; }
+.client-name { font-size: 14px; font-weight: 600; color: var(--t1); }
+.campaign-name { font-size: 11px; color: var(--t3); }
+.topbar-r { display: flex; align-items: center; gap: 8px; }
+.live-pip { display: flex; align-items: center; gap: 5px; background: var(--grn-l); border: 1px solid #a7f3d0; border-radius: 20px; padding: 3px 9px; }
+.live-dot { width: 6px; height: 6px; background: var(--grn); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+.live-label { font-size: 10px; font-weight: 600; color: var(--grn); }
+.month-sel { display: flex; align-items: center; background: var(--surf2); border: 1px solid var(--bd); border-radius: var(--r); overflow: hidden; }
+.mbtn { background: transparent; border: none; color: var(--t3); font-size: 14px; padding: 6px 10px; cursor: pointer; font-family: var(--font); transition: color .15s, background .15s; }
+.mbtn:hover { color: var(--t1); background: var(--surf3); }
+.mdisp { font-size: 12px; font-family: var(--mono); color: var(--ind); padding: 6px 10px; border-left: 1px solid var(--bd); border-right: 1px solid var(--bd); min-width: 80px; text-align: center; font-weight: 500; }
+.admin-badge { background: var(--ind-l); border: 1px solid #c7d2fe; border-radius: 5px; padding: 2px 8px; font-size: 10px; color: var(--ind); font-weight: 600; }
+.logout-btn { background: transparent; border: 1px solid var(--bd); color: var(--t3); border-radius: var(--r); padding: 6px 12px; font-size: 12px; font-family: var(--font); cursor: pointer; transition: all .2s; font-weight: 500; }
+.logout-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-l); }
+
+/* ── MAIN ─────────────────────────────── */
+.main { padding: 24px; max-width: 1360px; margin: 0 auto; }
+
+/* Alert */
+.alert-bar { border-radius: var(--r); padding: 10px 14px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; border: 1px solid transparent; font-weight: 500; }
+.a-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* Section title */
+.sec-title { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--t3); text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.sec-title::after { content: ''; flex: 1; height: 1px; background: var(--bd); }
+
+/* ── KPI CARDS ─────────────────────────── */
+.kpi-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.kpi-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+@media(max-width:700px) { .kpi-grid-2,.kpi-grid-3 { grid-template-columns: 1fr; } }
+
+/* ── donut pace card ── */
+.pace-donut-wrap { display:flex; align-items:center; gap:22px; }
+.donut-svg-wrap { position:relative; flex-shrink:0; }
+.donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.donut-pct { font-size:22px; font-weight:700; font-family:var(--mono); line-height:1; }
+.donut-lbl { font-size:10px; font-weight:600; color:var(--t4); margin-top:2px; letter-spacing:.04em; }
+.donut-meta { flex:1; min-width:0; }
+.donut-meta-row { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px; }
+.donut-meta-key { font-size:11px; color:var(--t3); font-weight:500; }
+.donut-meta-val { font-size:22px; font-weight:700; color:var(--t1); font-family:var(--mono); letter-spacing:-.02em; }
+.donut-meta-val.dimmed { font-size:18px; color:var(--t2); }
+.pace-pill { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:5px 12px; border-radius:20px; margin-top:4px; }
+/* pace overlay bar */
+.pace-bar-row { margin-bottom:10px; }
+.pace-bar-row:last-of-type { margin-bottom:0; }
+.pace-bar-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; }
+.pace-bar-key { font-size:11px; font-weight:600; color:var(--t3); }
+.pace-bar-pct { font-size:13px; font-weight:700; font-family:var(--mono); }
+.pace-bar-track { height:8px; background:var(--surf3); border-radius:4px; overflow:hidden; border:1px solid var(--bd); }
+.pace-bar-fill { height:100%; border-radius:4px; transition:width .7s ease; }
+.forecast-strip { background:var(--surf2); border:1px solid var(--bd); border-radius:var(--r); padding:12px 14px; margin-top:14px; }
+.forecast-strip-top { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:12px; }
+.forecast-strip-label { font-size:10px; font-weight:700; color:var(--t4); text-transform:uppercase; letter-spacing:.06em; }
+.forecast-strip-val { font-size:18px; font-weight:700; font-family:var(--mono); }
+.forecast-strip-note { font-size:11px; font-weight:500; margin-top:10px; padding-top:8px; border-top:1px solid var(--bd); }
+
+/* ── channel vertical bars ── */
+.ch-bar-list { background:var(--surf); border:1px solid var(--bd); border-radius:var(--rlg); padding:18px 20px; margin-bottom:20px; }
+.ch-bar-row { display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--bd); }
+.ch-bar-row:last-child { border-bottom:none; padding-bottom:0; }
+.ch-bar-name { font-size:12px; font-weight:600; color:var(--t2); width:100px; flex-shrink:0; }
+.ch-bar-track-wrap { flex:1; }
+.ch-bar-track { height:6px; background:var(--surf3); border-radius:3px; overflow:hidden; margin-bottom:4px; border:1px solid var(--bd); }
+.ch-bar-fill { height:100%; border-radius:3px; transition:width .7s ease; }
+.ch-bar-numbers { display:flex; align-items:center; justify-content:space-between; font-size:11px; }
+.ch-bar-spent { font-family:var(--mono); font-weight:600; color:var(--t1); }
+.ch-bar-budget { font-family:var(--mono); color:var(--t4); }
+.ch-bar-pct { font-size:12px; font-weight:700; font-family:var(--mono); width:42px; text-align:right; flex-shrink:0; }
+
+/* ── chart view switcher ── */
+.chart-switch-card { background:var(--surf); border:1px solid var(--bd); border-radius:var(--rlg); padding:18px 20px; margin-bottom:22px; }
+.chart-switch-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.chart-switch-title { font-size:12px; font-weight:700; color:var(--t2); text-transform:uppercase; letter-spacing:.05em; }
+.chart-tabs { display:flex; background:var(--surf2); border:1px solid var(--bd); border-radius:7px; padding:2px; gap:2px; }
+.chart-tab { background:transparent; border:none; border-radius:5px; padding:5px 13px; font-size:11px; font-weight:600; color:var(--t3); font-family:var(--font); cursor:pointer; transition:all .15s; white-space:nowrap; }
+.chart-tab.active { background:var(--surf); color:var(--ind); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.chart-tab:hover:not(.active) { color:var(--t2); }
+
+.kpi-card { background: var(--surf); border: 1px solid var(--bd); border-radius: var(--rlg); padding: 20px; position: relative; transition: box-shadow .2s; }
+.kpi-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+.kpi-accent { width: 28px; height: 3px; border-radius: 2px; margin-bottom: 12px; }
+.kpi-label { font-size: 11px; font-weight: 600; color: var(--t3); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 6px; }
+
+/* Main number (actual) */
+.kpi-main { font-size: 36px; font-weight: 700; color: var(--t1); line-height: 1; margin-bottom: 8px; letter-spacing: -.02em; }
+
+/* Target row below */
+.kpi-target-row { display: flex; align-items: baseline; gap: 5px; margin-bottom: 10px; }
+.kpi-tgt-label { font-size: 11px; color: var(--t4); }
+.kpi-tgt-val { font-size: 18px; font-weight: 600; color: var(--t2); letter-spacing: -.01em; }
+.kpi-tgt-pct { font-size: 11px; color: var(--t3); }
+
+/* Pace badge */
+.pace-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+.p-on   { background: var(--grn-l); color: var(--grn); }
+.p-fast { background: var(--amb-l); color: var(--amb); }
+.p-over { background: var(--red-l); color: var(--red); }
+.p-slow { background: var(--surf3); color: var(--t3); }
+
+/* ── TWO COL / CARD ─────────────────────── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+@media(max-width:860px) { .two-col { grid-template-columns: 1fr; } }
+.card { background: var(--surf); border: 1px solid var(--bd); border-radius: var(--rlg); padding: 18px 20px; }
+.card-title { font-size: 12px; font-weight: 600; color: var(--t2); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; text-transform: uppercase; letter-spacing: .05em; }
+.card-title-sub { font-size: 10px; font-weight: 500; color: var(--t4); text-transform: none; letter-spacing: 0; }
+
+/* ── PROGRESS ─────────────────────────── */
+.pr-row { margin-bottom: 12px; }
+.pr-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; font-size: 12px; }
+.pr-label-left { color: var(--t3); font-weight: 500; }
+.pr-label-right { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--t2); }
+.pr-track { height: 5px; background: var(--surf3); border-radius: 3px; overflow: hidden; border: 1px solid var(--bd); }
+.pr-fill { height: 100%; border-radius: 3px; transition: width .8s ease; }
+.pr-note { font-size: 11px; color: var(--t3); margin-top: 4px; text-align: right; }
+
+/* ── CHART ─────────────────────────────── */
+.chart-wrap { position: relative; height: 188px; }
+
+/* ── FUNNEL CARDS ─────────────────────── */
+.funnel-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 18px; }
+@media(max-width:860px) { .funnel-grid { grid-template-columns: 1fr; } }
+.fc { background: var(--surf); border: 1px solid var(--bd); border-radius: var(--rlg); padding: 18px 20px; border-top: 3px solid var(--bd); }
+.fc.f1 { border-top-color: var(--ind); }
+.fc.f2 { border-top-color: var(--amb); }
+.fc.f3 { border-top-color: var(--grn); }
+.fc-stage { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 8px; }
+.fc.f1 .fc-stage { color: var(--ind); }
+.fc.f2 .fc-stage { color: var(--amb); }
+.fc.f3 .fc-stage { color: var(--grn); }
+.fc-count { font-size: 30px; font-weight: 700; color: var(--t1); letter-spacing: -.02em; line-height: 1; margin-bottom: 2px; }
+.fc-unit { font-size: 14px; font-weight: 500; color: var(--t3); }
+.fc-target { font-size: 12px; color: var(--t3); margin-bottom: 9px; }
+.fc-pct-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+.fc-pct { font-size: 14px; font-weight: 700; font-family: var(--mono); }
+.fc.f1 .fc-pct { color: var(--ind); }
+.fc.f2 .fc-pct { color: var(--amb); }
+.fc.f3 .fc-pct { color: var(--grn); }
+.fc-pct-label { font-size: 10px; color: var(--t4); font-weight: 500; }
+.fc-divider { height: 1px; background: var(--bd); margin: 10px 0; }
+.fc-cpo-label { font-size: 10px; font-weight: 600; color: var(--t4); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+.fc-cpo-val { font-size: 16px; font-weight: 700; font-family: var(--mono); }
+.fc.f1 .fc-cpo-val { color: var(--ind); }
+.fc.f2 .fc-cpo-val { color: var(--amb); }
+.fc.f3 .fc-cpo-val { color: var(--grn); }
+
+/* ── GOAL CIRCLES ─────────────────────── */
+.goal-grid { display: flex; justify-content: space-around; align-items: center; padding: 8px 0; gap: 8px; }
+.goal-item { text-align: center; flex: 1; }
+.gc-wrap { position: relative; width: 72px; height: 72px; margin: 0 auto 8px; }
+.gc-wrap svg { transform: rotate(-90deg); }
+.gc-pct { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 13px; font-weight: 700; font-family: var(--mono); }
+.g-label { font-size: 10px; font-weight: 600; color: var(--t4); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+.g-val { font-size: 12px; font-weight: 600; color: var(--t2); }
+
+/* ── MEETINGS ─────────────────────────── */
+.notif-dot { display: inline-flex; align-items: center; justify-content: center; background: var(--red); color: #fff; font-size: 9px; font-weight: 700; width: 16px; height: 16px; border-radius: 50%; margin-left: 3px; }
+
+.tldv-banner { background: var(--sky-l); border: 1px solid #bae6fd; border-radius: var(--r); padding: 10px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tldv-l { display: flex; align-items: center; gap: 9px; }
+.tldv-icon { width: 24px; height: 24px; background: var(--sky); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #fff; flex-shrink: 0; }
+.tldv-text { font-size: 12px; color: var(--sky); font-weight: 500; }
+.tldv-btn { background: var(--sky); color: #fff; border: none; border-radius: 6px; padding: 5px 13px; font-size: 11px; font-weight: 700; font-family: var(--font); cursor: pointer; white-space: nowrap; }
+.tldv-btn:hover { opacity: .85; }
+
+/* Meeting cards */
+.mc { background: var(--surf); border: 1px solid var(--bd); border-radius: var(--rlg); padding: 16px 18px; margin-bottom: 10px; }
+.mc.draft { border-color: #fde68a; background: #fffdf0; }
+.mc.pending { border-color: #bae6fd; background: var(--sky-l); }
+.mc-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+.mc-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.m-date { font-family: var(--mono); font-size: 11px; color: var(--ind); background: var(--ind-l); border: 1px solid #c7d2fe; padding: 3px 8px; border-radius: 5px; font-weight: 500; }
+.m-type { font-size: 10px; font-weight: 600; color: var(--t3); padding: 3px 8px; background: var(--surf2); border: 1px solid var(--bd); border-radius: 5px; text-transform: uppercase; letter-spacing: .05em; }
+.m-status { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 5px; }
+.s-draft    { background: #fef9c3; color: #92400e; border: 1px solid #fde68a; }
+.s-pending  { background: var(--sky-l); color: var(--sky); border: 1px solid #bae6fd; }
+.s-approved { background: var(--grn-l); color: var(--grn); border: 1px solid #a7f3d0; }
+.m-source { font-size: 10px; color: var(--t4); font-family: var(--mono); background: var(--surf3); border: 1px solid var(--bd); padding: 3px 7px; border-radius: 5px; }
+.mc-btns { display: flex; align-items: center; gap: 6px; }
+.app-btn { background: var(--grn); color: #fff; border: none; border-radius: 6px; padding: 5px 12px; font-size: 11px; font-weight: 700; font-family: var(--font); cursor: pointer; }
+.rej-btn { background: transparent; border: 1px solid var(--bd2); color: var(--t3); border-radius: 6px; padding: 5px 12px; font-size: 11px; font-weight: 500; font-family: var(--font); cursor: pointer; }
+.app-btn:hover { opacity: .85; }
+.rej-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-l); }
+.m-title { font-size: 14px; font-weight: 600; color: var(--t1); margin-bottom: 9px; }
+.m-sec { font-size: 10px; font-weight: 700; color: var(--t4); letter-spacing: .08em; text-transform: uppercase; margin: 10px 0 5px; }
+.m-item { font-size: 13px; color: var(--t2); padding: 3px 0 3px 14px; position: relative; }
+.m-item::before { content: '·'; position: absolute; left: 4px; color: var(--t4); font-size: 16px; line-height: 1.2; }
+.m-action { font-size: 13px; color: var(--t2); padding: 4px 0 4px 16px; position: relative; display: flex; align-items: center; justify-content: space-between; }
+.m-action::before { content: '→'; position: absolute; left: 0; color: var(--grn); font-size: 11px; }
+.m-owner { font-size: 10px; font-weight: 600; border-radius: 5px; padding: 2px 8px; white-space: nowrap; margin-left: 8px; flex-shrink: 0; }
+.m-owner.cl { background: var(--surf3); color: var(--t3); border: 1px solid var(--bd); }
+.m-owner.ag { background: var(--ind-l); color: var(--ind); border: 1px solid #c7d2fe; }
+
+.show-more-btn { width: 100%; background: var(--surf); border: 1px dashed var(--bd2); border-radius: var(--r); color: var(--t3); font-size: 12px; font-weight: 500; font-family: var(--font); padding: 10px; cursor: pointer; margin-top: 6px; transition: all .2s; }
+.show-more-btn:hover { background: var(--surf2); color: var(--t2); border-color: var(--t3); }
+.add-btn { display: flex; align-items: center; gap: 7px; background: var(--surf); border: 1px dashed var(--bd2); border-radius: var(--r); color: var(--t3); font-size: 12px; font-weight: 500; font-family: var(--font); padding: 10px 16px; width: 100%; cursor: pointer; transition: all .2s; margin-top: 8px; }
+.add-btn:hover { border-color: var(--ind); color: var(--ind); background: var(--ind-l); }
+
+/* ── MODAL ─────────────────────────────── */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(17,24,39,.4); z-index: 200; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surf); border: 1px solid var(--bd); border-radius: var(--rxl); padding: 24px 26px; width: min(520px,92vw); max-height: 88vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.12); }
+.modal-title { font-size: 16px; font-weight: 700; color: var(--t1); margin-bottom: 18px; }
+.f-row { margin-bottom: 12px; }
+.f-label { font-size: 11px; font-weight: 600; color: var(--t2); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 5px; display: block; }
+.f-input,.f-textarea,.f-select { width: 100%; background: var(--surf); border: 1px solid var(--bd); border-radius: var(--r); color: var(--t1); font-family: var(--font); font-size: 13px; padding: 8px 11px; outline: none; transition: border-color .2s, box-shadow .2s; }
+.f-input:focus,.f-textarea:focus,.f-select:focus { border-color: var(--ind); box-shadow: 0 0 0 3px rgba(79,70,229,.08); }
+.f-textarea { min-height: 72px; resize: vertical; }
+.f-select option { background: var(--surf); }
+.f-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+.btn-c { background: transparent; border: 1px solid var(--bd2); color: var(--t2); border-radius: var(--r); padding: 8px 16px; font-family: var(--font); font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; }
+.btn-c:hover { background: var(--surf2); }
+.btn-s { background: var(--ind); color: #fff; border: none; border-radius: var(--r); padding: 8px 16px; font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .2s; }
+.btn-s:hover { opacity: .88; }
+.info-box { background: var(--amb-l); border: 1px solid #fde68a; border-radius: var(--r); padding: 9px 13px; font-size: 11px; color: var(--amb); font-weight: 500; margin-bottom: 4px; }
+
+/* ── TLDV raw box ─────────────────────── */
+.tldv-raw { background: var(--surf2); border: 1px solid var(--bd); border-radius: var(--r); padding: 13px; margin-bottom: 14px; font-size: 12px; color: var(--t2); }
+.tldv-raw-title { font-weight: 700; color: var(--t1); margin-bottom: 6px; font-size: 13px; }
+.tldv-raw-item { padding: 2px 0 2px 12px; position: relative; }
+.tldv-raw-item::before { content: '●'; position: absolute; left: 0; font-size: 7px; color: var(--t4); top: 5px; }
+
+/* ── FOOTER ─────────────────────────────── */
+.footer { text-align: center; padding: 16px; font-size: 11px; color: var(--t4); border-top: 1px solid var(--bd); margin-top: 6px; background: var(--surf); }
+
+/* scrollbar */
+#meetingsScroll::-webkit-scrollbar { width: 4px; }
+#meetingsScroll::-webkit-scrollbar-track { background: var(--surf2); border-radius: 2px; }
+#meetingsScroll::-webkit-scrollbar-thumb { background: var(--bd2); border-radius: 2px; }
+#meetingsScroll::-webkit-scrollbar-thumb:hover { background: var(--t4); }
+
+/* ── Channel bar fill colors ── */
+.fb-ind { background: var(--ind); }
+.fb-sky { background: var(--sky); }
+.fb-amb { background: var(--amb); }
+.fb-grn { background: var(--grn); }
+.fb-red { background: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-badge">AD REPORT</div>
+      <span class="login-logo-name">クライアントポータル</span>
+    </div>
+    <div class="login-title">ログイン</div>
+    <div class="login-sub">担当者よりお伝えしたIDとパスワードを入力してください</div>
+    <label class="l-label">クライアントID</label>
+    <input type="text" class="l-input" id="loginId" placeholder="例: sample-corp" autocomplete="username">
+    <label class="l-label">パスワード</label>
+    <input type="password" class="l-input" id="loginPw" placeholder="••••••••" autocomplete="current-password">
+    <button class="l-btn" onclick="doLogin()">ログイン</button>
+    <div class="l-err" id="loginErr">IDまたはパスワードが正しくありません</div>
+    <div class="l-demo">
+      <div class="l-demo-title">デモ — クリックでログイン</div>
+      <div class="l-row" onclick="quickLogin('sample-corp','pass123')">
+        <div class="l-av" style="background:#eef2ff;color:#4f46e5">SC</div>
+        <div><div class="l-name">株式会社サンプル商事</div><div class="l-id">sample-corp</div></div>
+      </div>
+      <div class="l-row" onclick="quickLogin('techwave','pass456')">
+        <div class="l-av" style="background:#f0f9ff;color:#0284c7">TW</div>
+        <div><div class="l-name">TechWave株式会社</div><div class="l-id">techwave</div></div>
+      </div>
+      <div class="l-row" onclick="quickLogin('admin','admin2025')">
+        <div class="l-av" style="background:#f5f3ff;color:#7c3aed">★</div>
+        <div><div class="l-name">【代理店】親アカウント</div><div class="l-id">admin</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="appShell" style="display:none">
+
+<div class="topbar">
+  <div class="topbar-l">
+    <div class="logo-badge">AD REPORT</div>
+    <div>
+      <div style="display:flex;align-items:center;gap:7px">
+        <span class="client-name" id="hdrClient"></span>
+        <span class="admin-badge" id="adminBadge" style="display:none">全クライアント管理</span>
+      </div>
+      <div class="campaign-name" id="hdrCampaign"></div>
+    </div>
+  </div>
+  <div class="topbar-r">
+    <div class="month-sel">
+      <button class="mbtn" onclick="changeMonth(-1)">‹</button>
+      <div class="mdisp" id="monthDisplay"></div>
+      <button class="mbtn" onclick="changeMonth(+1)">›</button>
+    </div>
+    <div class="live-pip">
+      <div class="live-dot"></div>
+      <span class="live-label">LIVE</span>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">ログアウト</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="alert-bar" id="alertBar" style="display:none">
+    <div class="a-dot" id="aDot"></div>
+    <span id="alertText"></span>
+  </div>
+
+  <!-- ── 予算ステータス ────────────────── -->
+  <div class="sec-title">予算ステータス</div>
+  <div class="budget-hero-card" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+
+    <!-- 左: ドーナツ + KPI -->
+    <div class="card" style="margin-bottom:0">
+      <div class="kpi-label" style="margin-bottom:14px">月次 獲得件数 — オンペース確認</div>
+      <div class="pace-donut-wrap">
+        <div class="donut-svg-wrap">
+          <svg id="donutSvg" viewBox="0 0 120 120" width="120" height="120"></svg>
+          <div class="donut-center">
+            <div class="donut-pct" id="donutPct">—</div>
+            <div class="donut-lbl">達成率</div>
+          </div>
+        </div>
+        <div class="donut-meta">
+          <div class="donut-meta-row">
+            <span class="donut-meta-key">現在</span>
+            <span class="donut-meta-val" id="kActualLeads">—</span>
+          </div>
+          <div class="donut-meta-row">
+            <span class="donut-meta-key">目標</span>
+            <span class="donut-meta-val" id="kTargetLeads">—</span>
+          </div>
+          <div class="donut-meta-row" style="margin-bottom:0">
+            <span class="donut-meta-key">残り</span>
+            <span class="donut-meta-val" id="kRemainingLeads">—</span>
+          </div>
+          <div class="pace-pill" id="kLeadsPace" style="margin-top:10px"></div>
+        </div>
+      </div>
+      <div class="forecast-strip" id="forecastBox">
+        <div class="forecast-strip-top">
+          <span class="forecast-strip-label">着地見込み</span>
+          <span class="forecast-strip-val" id="kForecastVal">—</span>
+        </div>
+        <div class="pace-bar-row">
+          <div class="pace-bar-header">
+            <span class="pace-bar-key">実績ペース（現在の達成率）</span>
+            <span class="pace-bar-pct" id="kActualPacePct">—</span>
+          </div>
+          <div class="pace-bar-track">
+            <div class="pace-bar-fill" id="kActualPaceBar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="pace-bar-row">
+          <div class="pace-bar-header">
+            <span class="pace-bar-key">期待ペース（日数比）</span>
+            <span class="pace-bar-pct" id="kExpectedPacePct" style="color:var(--t3)">—</span>
+          </div>
+          <div class="pace-bar-track">
+            <div class="pace-bar-fill" id="kExpectedPaceBar" style="width:0%;background:var(--bd2)"></div>
+          </div>
+        </div>
+        <div class="forecast-strip-note" id="kForecastNote"></div>
+      </div>
+    </div>
+
+    <!-- 右: チャネル別縦バー -->
+    <div class="card" style="margin-bottom:0">
+      <div class="card-title" style="margin-bottom:12px">チャネル別予算内訳</div>
+      <div id="channelBarList"></div>
+    </div>
+  </div>
+
+  <!-- ── 獲得推移（切替式） ──────────────── -->
+  <div class="chart-switch-card">
+    <div class="chart-switch-header">
+      <span class="chart-switch-title">獲得推移</span>
+      <div class="chart-tabs">
+        <button class="chart-tab active" onclick="switchChartView('recent',this)">直近7日</button>
+        <button class="chart-tab" onclick="switchChartView('weekly',this)">週別</button>
+        <button class="chart-tab" onclick="switchChartView('monthly',this)">月別比較</button>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:200px"><canvas id="flexChart"></canvas></div>
+  </div>
+
+  <!-- ── 目標進捗 ──────────────────────── -->
+  <div class="sec-title">目標進捗</div>
+
+  <!-- Funnel cards -->
+  <div class="funnel-grid" id="funnelGrid"></div>
+
+  <!-- ── 議事録 ─────────────────────────── -->
+  <div class="sec-title" style="margin-top:4px">
+    議事録・アクション管理
+    <span class="notif-dot" id="pendingBadge" style="display:none"></span>
+  </div>
+
+  <div class="tldv-banner" id="tldvBanner" style="display:none">
+    <div class="tldv-l">
+      <div class="tldv-icon">tl</div>
+      <div class="tldv-text">tl;dv から新しいミーティング記録が届いています — 確認・承認してください</div>
+    </div>
+    <button class="tldv-btn" onclick="openTldvModal()">下書きを確認</button>
+  </div>
+
+  <div style="max-height:560px;overflow-y:auto;padding-right:4px;margin-bottom:0" id="meetingsScroll">
+    <div id="meetingsList"></div>
+  </div>
+  <button class="add-btn" onclick="openAddMeeting()">＋ 議事録を手動追加</button>
+
+</div>
+
+<div class="footer">
+  定期更新中 / 最終更新: <span id="lastUpdated"></span> ／ 担当: 広告代理店チーム
+</div>
+</div>
+
+<!-- ── 手動追加モーダル ── -->
+<div class="modal-overlay" id="meetingModal">
+  <div class="modal">
+    <div class="modal-title">議事録を追加</div>
+    <div class="f-row"><label class="f-label">日付</label><input type="date" class="f-input" id="mDate"></div>
+    <div class="f-row"><label class="f-label">種別</label>
+      <select class="f-select" id="mType">
+        <option>週次定例</option><option>月次レビュー</option><option>臨時MTG</option><option>キックオフ</option>
+      </select>
+    </div>
+    <div class="f-row"><label class="f-label">タイトル</label><input type="text" class="f-input" id="mTitle" placeholder="例：4月第1週 定例"></div>
+    <div class="f-row"><label class="f-label">報告事項（1行ずつ）</label><textarea class="f-textarea" id="mReport"></textarea></div>
+    <div class="f-row"><label class="f-label">決定事項（1行ずつ）</label><textarea class="f-textarea" id="mDecision"></textarea></div>
+    <div class="f-row"><label class="f-label">アクション（タスク｜担当　の形式）</label>
+      <textarea class="f-textarea" id="mActions" placeholder="クリエイティブ入稿｜代理店&#10;確認・承認｜クライアント"></textarea>
+    </div>
+    <div class="f-actions">
+      <button class="btn-c" onclick="closeModal('meetingModal')">キャンセル</button>
+      <button class="btn-s" onclick="addMeetingManual()">追加（公開済み）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── tl;dv 下書きモーダル ── -->
+<div class="modal-overlay" id="tldvModal">
+  <div class="modal">
+    <div class="modal-title">tl;dv — 下書き確認・編集</div>
+    <div class="tldv-raw">
+      <div class="tldv-raw-title">自動文字起こし・要約（tl;dvより取得）</div>
+      <div class="tldv-raw-item">Google Adsの入札戦略について、スマート入札への完全移行を検討することが話し合われた</div>
+      <div class="tldv-raw-item">Meta Adsのクリエイティブ疲弊が確認され、新規クリエイティブ3案の制作が決定した</div>
+      <div class="tldv-raw-item">次回定例は来週水曜14時に設定</div>
+    </div>
+    <div class="f-row"><label class="f-label">タイトル（編集可）</label>
+      <input type="text" class="f-input" id="tldvTitle" value="週次定例 — tl;dv自動取込">
+    </div>
+    <div class="f-row"><label class="f-label">報告事項（編集・追記可）</label>
+      <textarea class="f-textarea" id="tldvReport">Google Adsの入札戦略についてスマート入札への完全移行を検討
+Meta Adsのクリエイティブ疲弊を確認、新規3案の制作を決定
+次回定例は来週水曜14時に設定</textarea>
+    </div>
+    <div class="f-row"><label class="f-label">アクション（タスク｜担当）</label>
+      <textarea class="f-textarea" id="tldvActions">新規クリエイティブ3案を来週月曜までに入稿｜代理店
+クリエイティブの方向性を最終確認｜クライアント</textarea>
+    </div>
+    <div class="info-box">「下書き保存」→ チーム内のみ閲覧。「承認・公開」→ クライアントにも表示。</div>
+    <div class="f-actions">
+      <button class="btn-c" onclick="closeModal('tldvModal')">キャンセル</button>
+      <button class="btn-c" style="color:var(--amb);border-color:#fde68a;background:var(--amb-l)" onclick="saveDraft()">下書き保存</button>
+      <button class="btn-s" onclick="approveTldv()">承認・公開</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════ DATA ══════════
+const ACCOUNTS = {
+  'sample-corp':{ pw:'pass123', label:'株式会社サンプル商事', campaign:'春季リード獲得キャンペーン 2025', isAdmin:false },
+  'techwave'   :{ pw:'pass456', label:'TechWave株式会社',      campaign:'夏季採用広告キャンペーン 2025', isAdmin:false },
+  'admin'      :{ pw:'admin2025', label:'【代理店】親アカウント', campaign:'全クライアント統合ビュー', isAdmin:true },
+};
+
+const MO = {
+  'sample-corp':{
+    1:{ tLeads:300, tBudget:5000000, aLeads:287, spent:4820000, elapsed:31, days:31, cpo:16794, tCpo:18000, cCpo:280000,
+        funnel:{lead:{a:287,t:300},visit:{a:52,t:60},contract:{a:8,t:12}},
+        ch:[{n:'Google Ads',s:2600000,b:3000000},{n:'Meta Ads',s:1300000,b:1200000},{n:'LINE Ads',s:920000,b:800000}],
+        daily:[15.2,18.1,14.7,17.3,16.8,15.9,19.2],weekly:[75,82,68,62]},
+    2:{ tLeads:320, tBudget:5000000, aLeads:195, spent:3100000, elapsed:20, days:28, cpo:15897, tCpo:18000, cCpo:300000,
+        funnel:{lead:{a:195,t:320},visit:{a:38,t:64},contract:{a:4,t:12}},
+        ch:[{n:'Google Ads',s:1700000,b:3000000},{n:'Meta Ads',s:900000,b:1200000},{n:'LINE Ads',s:500000,b:800000}],
+        daily:[13.8,15.2,14.1,16.7,14.9,13.2,11.4],weekly:[55,62,48,30]},
+    3:{ tLeads:350, tBudget:5000000, aLeads:247, spent:3400000, elapsed:19, days:31, cpo:13765, tCpo:15000, cCpo:250000,
+        funnel:{lead:{a:247,t:350},visit:{a:42,t:84},contract:{a:6,t:20}},
+        ch:[{n:'Google Ads',s:1800000,b:2500000},{n:'Meta Ads',s:950000,b:1500000},{n:'LINE Ads',s:650000,b:1000000}],
+        daily:[17.8,15.2,18.9,14.1,19.3,16.7,14.2],weekly:[48,61,79,59]},
+    4:{ tLeads:380, tBudget:5500000, aLeads:0, spent:0, elapsed:0, days:30, cpo:0, tCpo:14000, cCpo:240000,
+        funnel:{lead:{a:0,t:380},visit:{a:0,t:95},contract:{a:0,t:22}},
+        ch:[{n:'Google Ads',s:0,b:2800000},{n:'Meta Ads',s:0,b:1700000},{n:'LINE Ads',s:0,b:1000000}],
+        daily:[0,0,0,0,0,0,0],weekly:[0,0,0,0]},
+  },
+  'techwave':{
+    3:{ tLeads:200, tBudget:3000000, aLeads:162, spent:2100000, elapsed:19, days:31, cpo:12963, tCpo:15000, cCpo:180000,
+        funnel:{lead:{a:162,t:200},visit:{a:30,t:40},contract:{a:5,t:10}},
+        ch:[{n:'Google Ads',s:1200000,b:1800000},{n:'Meta Ads',s:600000,b:800000},{n:'LINE Ads',s:300000,b:400000}],
+        daily:[9.2,8.7,10.1,8.4,9.8,7.6,8.3],weekly:[38,42,45,37]},
+  },
+};
+
+const INIT_MEETINGS = {
+  'sample-corp':[
+    {id:'m1',date:'2025/03/19',type:'週次定例',title:'第4週 定例ミーティング',status:'approved',source:'manual',
+     report:['Google Ads：CTR 3.84%で先週比+0.4pt改善','Meta Adsのクリエイティブ疲弊を確認、新規3案の制作が決定','月次ペース108%のため週内に入札調整を実施予定'],
+     decisions:['Meta Adsクリエイティブ3種を追加（来週月曜までに入稿）','レポート送付を金曜17時に変更'],
+     actions:[{t:'新クリエイティブ3案の入稿・設定',o:'代理店'},{t:'商談化率向上のため営業フォロー体制を確認',o:'クライアント'},{t:'次回定例：3月26日（水）14:00〜',o:''}]},
+    {id:'m2',date:'2025/03/12',type:'週次定例',title:'第3週 定例ミーティング',status:'approved',source:'manual',
+     report:['リード獲得ペースが目標比70%台で推移。KW最適化を実施済み','LINE Adsの新オーディエンス配信を開始'],
+     decisions:['LPのCTA文言を「資料請求」→「無料相談」に変更してテスト'],
+     actions:[{t:'LP文言変更・A/Bテスト設定',o:'代理店'},{t:'LP修正内容の最終確認・承認',o:'クライアント'}]},
+    {id:'m3',date:'2025/03/05',type:'週次定例',title:'第2週 定例ミーティング',status:'approved',source:'manual',
+     report:['月次予算ペースは適正範囲。CPLは¥14,200で目標以内','Google Adsの品質スコアが改善し、CPCが前週比-8%'],
+     decisions:['週次レポートにCVR推移グラフを追加することで合意'],
+     actions:[{t:'週次レポートテンプレートを更新',o:'代理店'},{t:'承認',o:'クライアント'}]},
+    {id:'m4',date:'2025/02/26',type:'週次定例',title:'2月第4週 定例ミーティング',status:'approved',source:'manual',
+     report:['2月の月次結果を共有。目標件数287件に対し達成率96%','競合の入札強化により一部KWのCPCが上昇'],
+     decisions:['3月予算配分をGoogle 50%/Meta 30%/LINE 20%に変更'],
+     actions:[{t:'3月予算配分の設定変更',o:'代理店'},{t:'3月目標件数の最終確認',o:'クライアント'}]},
+  ],
+  'techwave':[
+    {id:'m1',date:'2025/03/18',type:'週次定例',title:'第3週 定例ミーティング',status:'approved',source:'manual',
+     report:['採用リード獲得ペースは目標比81%。エンジニア職のCVRが高い','Metaのターゲティングを職種別に細分化し効果検証中'],
+     decisions:['エンジニア向けクリエイティブを優先的に増枠'],
+     actions:[{t:'エンジニア向けクリエイティブ増枠設定',o:'代理店'},{t:'採用ページのABテスト内容を確認',o:'クライアント'}]},
+  ],
+};
+
+// ══════════ STATE ══════════
+let acct=null, curMonth=3, curYear=2025;
+let meetings=[], oldVisible=false;
+let chartDaily=null, chartWeekly=null, chartTop=null, chartFlex=null;
+let chartViewMode='recent';
+
+// ══════════ AUTH ══════════
+function doLogin(){
+  const id=document.getElementById('loginId').value.trim().toLowerCase();
+  const pw=document.getElementById('loginPw').value;
+  if(ACCOUNTS[id]&&ACCOUNTS[id].pw===pw) loginOk(id);
+  else document.getElementById('loginErr').style.display='block';
+}
+function quickLogin(id,pw){
+  document.getElementById('loginId').value=id;
+  document.getElementById('loginPw').value=pw;
+  doLogin();
+}
+function loginOk(id){
+  acct=id;
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appShell').style.display='block';
+  const a=ACCOUNTS[id];
+  document.getElementById('hdrClient').textContent=a.label;
+  document.getElementById('hdrCampaign').textContent=a.campaign;
+  document.getElementById('adminBadge').style.display=a.isAdmin?'inline-flex':'none';
+  meetings=JSON.parse(JSON.stringify(INIT_MEETINGS[id]||INIT_MEETINGS['sample-corp']));
+  document.getElementById('lastUpdated').textContent=
+    new Date().toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  renderAll();
+}
+function doLogout(){
+  acct=null;
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('loginErr').style.display='none';
+  document.getElementById('loginId').value='';
+  document.getElementById('loginPw').value='';
+}
+document.getElementById('loginPw').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+
+// ══════════ MONTH ══════════
+function changeMonth(d){
+  curMonth+=d;
+  if(curMonth<1){curMonth=12;curYear--;} if(curMonth>12){curMonth=1;curYear++;}
+  renderAll();
+}
+function fmtMo(){ return `${curYear}年${curMonth}月`; }
+
+// ══════════ RENDER ══════════
+function renderAll(){
+  document.getElementById('monthDisplay').textContent=fmtMo();
+  const d=getData();
+  renderTopKpi(d);
+  renderChannelSection(d);
+  renderFlexChart(d);
+  renderGoalSection(d);
+  renderMeetings();
+}
+function getData(){
+  const src=MO[acct]||MO['sample-corp'];
+  return src[curMonth]||{tLeads:0,tBudget:0,aLeads:0,spent:0,elapsed:0,days:30,cpo:0,tCpo:0,cCpo:0,
+    funnel:{lead:{a:0,t:1},visit:{a:0,t:1},contract:{a:0,t:1}},ch:[],daily:[0,0,0,0,0,0,0],weekly:[0,0,0,0]};
+}
+
+// ── 金額フォーマット (¥3,400,000 形式) ──
+function fmtYen(n){ return `¥${Math.round(n).toLocaleString('ja-JP')}`; }
+function fmtNum(n){ return Math.round(n).toLocaleString('ja-JP'); }
+
+// ── TOP KPI ──
+function renderTopKpi(d){
+  const lPct=d.tLeads>0?Math.round(d.aLeads/d.tLeads*100):0;
+  const remaining=Math.max(d.tLeads-d.aLeads,0);
+
+  // Donut SVG
+  const r=46, cx=60, cy=60;
+  const circ=2*Math.PI*r;
+  const filled=Math.min(lPct,100)/100;
+  const color=lPct>=100?'#059669':lPct>=70?'#4f46e5':lPct>=50?'#d97706':'#dc2626';
+  const svg=document.getElementById('donutSvg');
+  svg.innerHTML=`
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f1f3f6" stroke-width="10"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="10"
+      stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${(circ*(1-filled)).toFixed(2)}"
+      stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>`;
+
+  set('donutPct', `${lPct}%`);
+  document.getElementById('donutPct').style.color=color;
+
+  // 現在・目標・残り すべて大きく
+  const actualEl=document.getElementById('kActualLeads');
+  actualEl.textContent=`${fmtNum(d.aLeads)} 件`;
+  actualEl.className='donut-meta-val';
+  actualEl.style.color='var(--t1)';
+
+  const targetEl=document.getElementById('kTargetLeads');
+  targetEl.textContent=`${fmtNum(d.tLeads)} 件`;
+  targetEl.className='donut-meta-val';
+  targetEl.style.color='var(--t1)';
+
+  const remEl=document.getElementById('kRemainingLeads');
+  remEl.textContent=remaining>0?`${fmtNum(remaining)} 件`:'達成済み';
+  remEl.className='donut-meta-val';
+  remEl.style.color=remaining===0?'#059669':color;
+
+  // Pace pill
+  const pp=document.getElementById('kLeadsPace');
+  const ePct=d.days>0?Math.round(d.elapsed/d.days*100):0;
+  if(!d.elapsed){pp.textContent='集計中';pp.className='pace-pill p-slow';}
+  else if(lPct>=ePct+5){pp.textContent='✓ オンペース以上';pp.className='pace-pill p-on';}
+  else if(lPct>=ePct-10){pp.textContent='→ ほぼオンペース';pp.className='pace-pill p-fast';}
+  else{pp.textContent='▲ ペース遅れ';pp.className='pace-pill p-over';}
+
+  // Forecast strip — 実績ペースバー と 期待ペースバー の2本
+  const ePct2=d.days>0?Math.round(d.elapsed/d.days*100):0;
+  if(d.elapsed>0&&d.aLeads>0){
+    const fc=Math.round(d.aLeads/d.elapsed*d.days);
+    const fPct=d.tLeads>0?Math.round(fc/d.tLeads*100):0;
+    const fcColor=fPct>=100?'#059669':fPct>=80?'#d97706':'#dc2626';
+
+    // 着地見込み件数
+    set('kForecastVal',`${fmtNum(fc)} 件`);
+    document.getElementById('kForecastVal').style.color=fcColor;
+
+    // バー1: 実績ペース（現在の達成率）
+    const aBar=document.getElementById('kActualPaceBar');
+    aBar.style.width=Math.min(lPct,100)+'%';
+    aBar.style.background=color;
+    set('kActualPacePct',`${lPct}%`);
+    document.getElementById('kActualPacePct').style.color=color;
+
+    // バー2: 期待ペース（経過日数ベース）
+    const eBar=document.getElementById('kExpectedPaceBar');
+    eBar.style.width=Math.min(ePct2,100)+'%';
+    eBar.style.background='#94a3b8';
+    set('kExpectedPacePct',`${ePct2}%`);
+
+    // 差分コメント
+    const diff=lPct-ePct2;
+    const diffLabel=diff>0?`+${diff}pt 先行`:diff===0?`同等`:`${diff}pt 遅れ`;
+    const note=fPct>=100
+      ?`目標達成見込み（目標比 ${fPct}%）— 期待比 ${diffLabel}`
+      :fPct>=80
+      ?`目標まであと ${fmtNum(d.tLeads-fc)} 件（目標比 ${fPct}%）— 期待比 ${diffLabel}`
+      :`ペース改善が必要（目標比 ${fPct}%）— 期待比 ${diffLabel}`;
+    set('kForecastNote', note);
+    document.getElementById('kForecastNote').style.color=fcColor;
+  } else {
+    set('kForecastVal', d.elapsed===0?'月初のため集計中':'―');
+    set('kForecastNote','');
+    set('kActualPacePct','—'); set('kExpectedPacePct','—');
+    document.getElementById('kActualPaceBar').style.width='0%';
+    document.getElementById('kExpectedPaceBar').style.width='0%';
+  }
+
+  // Alert
+  const ab=document.getElementById('alertBar');
+  if(!d.elapsed){ab.style.display='none';return;}
+  ab.style.display='flex';
+  let msg='',bg='#ecfdf5',bc='#a7f3d0',dc='#059669';
+  if(lPct<50&&ePct>50){msg=`リード獲得ペースが目標比 ${lPct}% です。施策の見直しを検討してください。`;bg='#fef2f2';bc='#fecaca';dc='#dc2626';}
+  else if(lPct<80&&ePct>50){msg=`リード獲得は目標比 ${lPct}% — 後半の強化が必要です。`;bg='#fffbeb';bc='#fde68a';dc='#d97706';}
+  else msg=`${fmtMo()}の獲得状況は順調です（${lPct}% 達成）。`;
+  set('alertText',msg); ab.style.background=bg; ab.style.borderColor=bc;
+  document.getElementById('aDot').style.background=dc;
+}
+function var_(k){return{'red-l':'#fef2f2','amb-l':'#fffbeb'}[k]||'#ecfdf5';}
+
+// ── CHANNEL SECTION (縦バー) ──
+function renderChannelSection(d){
+  const list=document.getElementById('channelBarList'); list.innerHTML='';
+  const colors=['#4f46e5','#0284c7','#d97706','#059669','#7c3aed'];
+  (d.ch||[]).forEach((c,i)=>{
+    const p=c.b>0?Math.min(Math.round(c.s/c.b*100),100):0;
+    const over=c.s>c.b;
+    const col=over?'#dc2626':colors[i%colors.length];
+    list.innerHTML+=`
+      <div class="ch-bar-row">
+        <div class="ch-bar-name">${c.n}</div>
+        <div class="ch-bar-track-wrap">
+          <div class="ch-bar-track">
+            <div class="ch-bar-fill" style="width:${p}%;background:${col}"></div>
+          </div>
+          <div class="ch-bar-numbers">
+            <span class="ch-bar-spent" style="color:${over?'#dc2626':'var(--t1)'}">${fmtYen(c.s)}</span>
+            <span class="ch-bar-budget">/ ${fmtYen(c.b)}</span>
+          </div>
+        </div>
+        <div class="ch-bar-pct" style="color:${col}">${p}%</div>
+      </div>`;
+  });
+  if(!d.ch||!d.ch.length) list.innerHTML='<div style="font-size:12px;color:var(--t4);padding:8px 0">データなし</div>';
+}
+
+// ── GOAL SECTION ──
+function renderGoalSection(d){
+  const f=d.funnel||{};
+  const la=f.lead?.a||0, lt=f.lead?.t||1;
+  const va=f.visit?.a||0, vt=f.visit?.t||1;
+  const ca=f.contract?.a||0, ct=f.contract?.t||1;
+
+  // Funnel cards
+  const fg=document.getElementById('funnelGrid'); fg.innerHTML='';
+  [
+    {label:'来店 / 商談化', cls:'f2', a:va, t:vt, cL:'CPO（商談単価）',  cpo:va>0?Math.round(d.spent/va):0},
+    {label:'契約 / 受注',   cls:'f3', a:ca, t:ct, cL:'CPO（契約単価）',  cpo:ca>0?Math.round(d.spent/ca):0},
+  ].forEach(s=>{
+    const p=Math.min(Math.round(s.a/s.t*100),100);
+    const cStr=s.cpo>0?fmtYen(s.cpo):'―';
+    const fillCls=s.cls==='f1'?'fb-ind':s.cls==='f2'?'fb-amb':'fb-grn';
+    fg.innerHTML+=`<div class="fc ${s.cls}">
+      <div class="fc-stage">${s.label}</div>
+      <div class="fc-count">${fmtNum(s.a)}<span class="fc-unit"> 件</span></div>
+      <div class="fc-target">目標 ${fmtNum(s.t)} 件</div>
+      <div class="fc-pct-row"><span class="fc-pct">${p}%</span><span class="fc-pct-label">達成率</span></div>
+      <div class="pr-track"><div class="pr-fill ${fillCls}" style="width:${p}%"></div></div>
+      <div class="fc-divider"></div>
+      <div class="fc-cpo-label">${s.cL}</div>
+      <div class="fc-cpo-val">${cStr}</div>
+    </div>`;
+  });
+
+}
+
+function circleHTML(pct,color,label,val){
+  const circ=2*Math.PI*33, off=circ*(1-Math.min(pct,100)/100);
+  return `<div class="goal-item">
+    <div class="gc-wrap">
+      <svg viewBox="0 0 80 80" width="72" height="72">
+        <circle cx="40" cy="40" r="33" fill="none" stroke="#f1f3f6" stroke-width="8"/>
+        <circle cx="40" cy="40" r="33" fill="none" stroke="${color}" stroke-width="8"
+          stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" stroke-linecap="round"/>
+      </svg>
+      <div class="gc-pct" style="color:${color}">${pct}%</div>
+    </div>
+    <div class="g-label">${label}</div>
+    <div class="g-val">${val}</div>
+  </div>`;
+}
+
+function setPace(id,pct,hasData){
+  const el=document.getElementById(id);
+  if(!hasData){el.textContent='集計中';el.className='pace-badge p-slow';return;}
+  if(pct>=100){el.textContent=`✓ 目標達成 (${pct}%)`;el.className='pace-badge p-on';}
+  else if(pct>=70){el.textContent=`→ 進行中 (${pct}%)`;el.className='pace-badge p-fast';}
+  else{el.textContent=`▼ ペース遅め (${pct}%)`;el.className='pace-badge p-slow';}
+}
+
+// ── FLEX CHART (切替式) ──
+function switchChartView(mode, btn){
+  chartViewMode=mode;
+  document.querySelectorAll('.chart-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderFlexChart(getData());
+}
+
+function renderFlexChart(d){
+  if(chartFlex) chartFlex.destroy();
+  const ctx=document.getElementById('flexChart').getContext('2d');
+  const chartColor='rgba(79,70,229,.75)';
+  const prevD=getPrevData();
+
+  if(chartViewMode==='recent'){
+    // 直近7日: 日次消化額
+    const labels7=[];
+    const today=new Date();
+    for(let i=6;i>=0;i--){const dt=new Date(today);dt.setDate(today.getDate()-i);labels7.push(`${dt.getMonth()+1}/${dt.getDate()}`);}
+    const tDay=d.tBudget/(d.days||30)/10000;
+    chartFlex=new Chart(ctx,{
+      type:'bar',
+      data:{labels:labels7,datasets:[{
+        label:'日次消化額（万円）',data:d.daily,
+        backgroundColor:chartColor,
+        borderRadius:5,borderSkipped:false,
+      }]},
+      options:chartOpts({callbacks:{label:c=>` ¥${(c.raw*10000).toLocaleString('ja-JP')}`}})
+    });
+  }
+  else if(chartViewMode==='weekly'){
+    // 週別: 週ごとの獲得件数 vs 目標
+    const tW=d.funnel?.lead?.t>0?d.funnel.lead.t/4:0;
+    const wL=['1週目','2週目','3週目','4週目'].slice(0,d.weekly.length);
+    chartFlex=new Chart(ctx,{
+      type:'bar',
+      data:{labels:wL,datasets:[
+        {label:'実績',data:d.weekly,backgroundColor:chartColor,borderRadius:5,borderSkipped:false,order:2},
+        {label:'週次目標',data:wL.map(()=>tW),type:'line',borderColor:'#d97706',
+         borderDash:[4,4],borderWidth:2,pointRadius:0,fill:false,order:1},
+      ]},
+      options:chartOpts({callbacks:{label:c=>` ${c.raw} 件`}})
+    });
+  }
+  else {
+    // 月別比較: 当月 vs 前月の週別実績
+    const tW=d.funnel?.lead?.t>0?d.funnel.lead.t/4:0;
+    const wL=['1週目','2週目','3週目','4週目'];
+    const cur=d.weekly.concat(Array(4).fill(null)).slice(0,4);
+    const prev=prevD?(prevD.weekly.concat(Array(4).fill(null)).slice(0,4)):Array(4).fill(0);
+    const prevLabel=`${curYear}年${curMonth===1?12:curMonth-1}月`;
+    chartFlex=new Chart(ctx,{
+      type:'bar',
+      data:{labels:wL,datasets:[
+        {label:fmtMo(),data:cur,backgroundColor:chartColor,borderRadius:5,borderSkipped:false},
+        {label:prevLabel,data:prev,backgroundColor:'rgba(156,163,175,.5)',borderRadius:5,borderSkipped:false},
+        {label:'週次目標',data:wL.map(()=>tW),type:'line',borderColor:'#d97706',
+         borderDash:[4,4],borderWidth:2,pointRadius:0,fill:false},
+      ]},
+      options:chartOpts({callbacks:{label:c=>` ${c.raw??'―'} 件`}})
+    });
+  }
+}
+
+function chartOpts(extra){
+  return{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#6b7280',font:{size:11},boxWidth:10,boxHeight:2}},
+      tooltip:{backgroundColor:'#1f2937',borderColor:'#374151',borderWidth:1,
+        titleColor:'#9ca3af',bodyColor:'#f9fafb',...(extra||{})}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:'#9ca3af',font:{size:11}}},
+      y:{grid:{color:'#f3f4f6',lineWidth:1},ticks:{color:'#9ca3af',font:{size:11}},suggestedMin:0},
+    }
+  };
+}
+
+function getPrevData(){
+  const src=MO[acct]||MO['sample-corp'];
+  const pm=curMonth===1?12:curMonth-1;
+  const py=curMonth===1?curYear-1:curYear;
+  return (src[pm])||null;
+}
+
+// ── MEETINGS ──
+function renderMeetings(){
+  const list=document.getElementById('meetingsList'); list.innerHTML='';
+  const pending=meetings.filter(m=>m.status!=='approved');
+  const approved=meetings.filter(m=>m.status==='approved');
+
+  const badge=document.getElementById('pendingBadge');
+  badge.style.display=pending.length?'inline-flex':'none';
+  if(pending.length) badge.textContent=pending.length;
+  document.getElementById('tldvBanner').style.display=pending.length?'flex':'none';
+
+  // Pending / draft first, then all approved in order — all rendered, scroll to view older
+  pending.forEach(m=>list.appendChild(mkCard(m)));
+  approved.forEach(m=>list.appendChild(mkCard(m)));
+}
+
+function mkCard(m){
+  const div=document.createElement('div');
+  div.className=`mc${m.status==='draft'?' draft':m.status==='pending'?' pending':''}`;
+  const sClass=m.status==='draft'?'s-draft':m.status==='pending'?'s-pending':'s-approved';
+  const sText=m.status==='draft'?'下書き（承認待ち）':m.status==='pending'?'レビュー中':'公開済み';
+  const srcBadge=m.source==='tldv'?`<span class="m-source">tl;dv 自動取込</span>`:'';
+  const appBtns=(m.status==='draft'||m.status==='pending')?`
+    <div class="mc-btns">
+      <button class="app-btn" onclick="approveM('${m.id}')">承認・公開</button>
+      <button class="rej-btn" onclick="rejectM('${m.id}')">却下</button>
+    </div>`:'' ;
+  const rH=(m.report||[]).map(r=>`<div class="m-item">${r}</div>`).join('');
+  const dH=(m.decisions||[]).map(r=>`<div class="m-item">${r}</div>`).join('');
+  const aH=(m.actions||[]).map(a=>`
+    <div class="m-action">
+      <span>${a.t}</span>
+      ${a.o?`<span class="m-owner ${a.o==='代理店'?'ag':'cl'}">${a.o}</span>`:''}
+    </div>`).join('');
+  div.innerHTML=`
+    <div class="mc-header">
+      <div class="mc-meta">
+        <span class="m-date">${m.date}</span>
+        <span class="m-type">${m.type}</span>
+        <span class="m-status ${sClass}">${sText}</span>
+        ${srcBadge}
+      </div>${appBtns}
+    </div>
+    <div class="m-title">${m.title}</div>
+    ${rH?`<div class="m-sec">報告事項</div>${rH}`:''}
+    ${dH?`<div class="m-sec">決定事項</div>${dH}`:''}
+    ${aH?`<div class="m-sec">次回アクション</div>${aH}`:''}`;
+  return div;
+}
+
+function toggleOld(){ oldVisible=!oldVisible; renderMeetings(); }
+function approveM(id){ const m=meetings.find(x=>x.id===id);if(m){m.status='approved';renderMeetings();} }
+function rejectM(id){ if(confirm('この議事録を却下・削除してよろしいですか？')){ meetings=meetings.filter(x=>x.id!==id);renderMeetings(); } }
+
+function openTldvModal(){ document.getElementById('tldvModal').classList.add('open'); }
+function saveDraft(){
+  const e=buildTldv('draft'); meetings.unshift(e); closeModal('tldvModal'); renderMeetings();
+}
+function approveTldv(){
+  const e=buildTldv('approved'); meetings.unshift(e); closeModal('tldvModal'); renderMeetings();
+}
+function buildTldv(status){
+  const today=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g,'/');
+  const title=document.getElementById('tldvTitle').value||'tl;dv 自動取込';
+  const report=document.getElementById('tldvReport').value.split('\n').filter(l=>l.trim());
+  const actions=document.getElementById('tldvActions').value.split('\n').filter(l=>l.trim())
+    .map(l=>{const[t,o='']= l.split('｜');return{t:t.trim(),o:o.trim()};});
+  return{id:`tldv-${Date.now()}`,date:today,type:'週次定例',title,status,source:'tldv',report,decisions:[],actions};
+}
+
+function openAddMeeting(){
+  document.getElementById('mDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('meetingModal').classList.add('open');
+}
+function addMeetingManual(){
+  const date=document.getElementById('mDate').value.replace(/-/g,'/');
+  const type=document.getElementById('mType').value;
+  const title=document.getElementById('mTitle').value;
+  if(!title||!date){alert('日付とタイトルは必須です');return;}
+  const report=document.getElementById('mReport').value.split('\n').filter(l=>l.trim());
+  const decisions=document.getElementById('mDecision').value.split('\n').filter(l=>l.trim());
+  const actions=document.getElementById('mActions').value.split('\n').filter(l=>l.trim())
+    .map(l=>{const[t,o='']= l.split('｜');return{t:t.trim(),o:o.trim()};});
+  meetings.unshift({id:`m-${Date.now()}`,date,type,title,status:'approved',source:'manual',report,decisions,actions});
+  closeModal('meetingModal'); renderMeetings();
+  ['mTitle','mReport','mDecision','mActions'].forEach(id=>document.getElementById(id).value='');
+}
+
+// utils
+function set(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
+function w(id,pct){ const el=document.getElementById(id); if(el) el.style.width=Math.min(pct,100)+'%'; }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
